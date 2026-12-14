@@ -26,7 +26,7 @@ CREATE DATABASE IF NOT EXISTS `db_sikursus` DEFAULT CHARACTER SET utf8mb4;
 USE `db_sikursus`;
 
 SET FOREIGN_KEY_CHECKS=0;
-DROP TABLE IF EXISTS `pembayaran`, `pendaftaran`, `kelas`, `kursus`, `instruktur`, `peserta`, `users`;
+DROP TABLE IF EXISTS `kehadiran`, `pembayaran`, `pendaftaran`, `kelas`, `kursus`, `instruktur`, `peserta`, `users`;
 SET FOREIGN_KEY_CHECKS=1;
 
 -- --------------------------------------------------------
@@ -51,6 +51,35 @@ INSERT INTO `instruktur` (`id_instruktur`, `nama`, `keahlian`, `no_hp`, `email`)
 (1, 'Arif Rahman Hakim', 'Pemrograman Java & OOP', '082170552201', 'arif.hakim@sikursus.id'),
 (2, 'Lutfia Rahmawati', 'Basis Data & UI/UX Design', '082170552202', 'lutfia.rahmawati@sikursus.id'),
 (3, 'Teguh Santoso', 'Web & Mobile Development', '082170552203', 'teguh.santoso@sikursus.id');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `kehadiran` (UAS III - Modul Kehadiran)
+--
+
+CREATE TABLE `kehadiran` (
+  `id_kehadiran` int(11) NOT NULL,
+  `id_pendaftaran` int(11) NOT NULL,
+  `pertemuan` int(11) NOT NULL,
+  `tanggal` date NOT NULL,
+  `status` enum('HADIR','IZIN','SAKIT','ALPA') NOT NULL DEFAULT 'HADIR',
+  `keterangan` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Dumping data for table `kehadiran`
+--
+
+INSERT INTO `kehadiran` (`id_kehadiran`, `id_pendaftaran`, `pertemuan`, `tanggal`, `status`, `keterangan`) VALUES
+(1, 1, 1, '2026-11-02', 'HADIR', 'Hadir tepat waktu'),
+(2, 1, 2, '2026-11-09', 'HADIR', ''),
+(3, 3, 1, '2026-11-02', 'HADIR', ''),
+(4, 3, 2, '2026-11-09', 'IZIN', 'Ada keperluan keluarga'),
+(5, 2, 1, '2026-11-06', 'HADIR', ''),
+(6, 5, 1, '2026-11-06', 'SAKIT', 'Surat dokter dikirim via email'),
+(7, 4, 1, '2026-11-12', 'ALPA', 'Tanpa keterangan'),
+(8, 2, 2, '2026-11-13', 'HADIR', '');
 
 -- --------------------------------------------------------
 
@@ -221,6 +250,13 @@ ALTER TABLE `instruktur`
   ADD PRIMARY KEY (`id_instruktur`);
 
 --
+-- Indexes for table `kehadiran`
+--
+ALTER TABLE `kehadiran`
+  ADD PRIMARY KEY (`id_kehadiran`),
+  ADD UNIQUE KEY `uq_kehadiran_pendaftaran_pertemuan` (`id_pendaftaran`,`pertemuan`);
+
+--
 -- Indexes for table `kelas`
 --
 ALTER TABLE `kelas`
@@ -273,6 +309,12 @@ ALTER TABLE `instruktur`
   MODIFY `id_instruktur` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
+-- AUTO_INCREMENT for table `kehadiran`
+--
+ALTER TABLE `kehadiran`
+  MODIFY `id_kehadiran` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
 -- AUTO_INCREMENT for table `kelas`
 --
 ALTER TABLE `kelas`
@@ -311,6 +353,12 @@ ALTER TABLE `users`
 --
 -- Constraints for dumped tables
 --
+
+--
+-- Constraints for table `kehadiran`
+--
+ALTER TABLE `kehadiran`
+  ADD CONSTRAINT `fk_kehadiran_pendaftaran` FOREIGN KEY (`id_pendaftaran`) REFERENCES `pendaftaran` (`id_pendaftaran`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `kelas`
